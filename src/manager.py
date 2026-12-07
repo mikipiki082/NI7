@@ -3,13 +3,16 @@ from typing import List, Tuple
 
 class Manager:
     def __init__(self, parameters: Parameters):
-        self.parameters = parameters 
+        self.parameters = parameters
 
         self.apartments = {}
         self.tenants = {}
         self.transfers = []
         self.bills = []
-       
+
+        self.min_transfer_pln = 100.0
+        self.max_transfer_pln = 5000.0
+
         self.load_data()
 
     def load_data(self):
@@ -112,3 +115,15 @@ class Manager:
         if apartment_key not in self.apartments:
             raise ValueError("Apartment key does not exist")
         return any([bill for bill in self.bills if bill.apartment == apartment_key and bill.settlement_year == year and bill.settlement_month == month])
+
+    def validate_transfer_amount(self, amount: float) -> bool:
+        return self.min_transfer_pln <= amount <= self.max_transfer_pln
+
+    def validate_transfers(self, min_amount: float, max_amount: float) -> List[Transfer]:
+        if min_amount > max_amount:
+            raise ValueError("Minimum amount cannot exceed maximum amount")
+
+        return [
+            t for t in self.transfers
+            if t.amount_pln < min_amount or t.amount_pln > max_amount
+        ]
